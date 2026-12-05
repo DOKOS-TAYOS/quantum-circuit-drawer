@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [1.1.3] — Pending release
+
 ### Fixed
 
 - Fixed drawing CUDA-Q 0.17 decorated kernels by skipping compiler-generated
@@ -594,7 +596,8 @@ Stable **1.0.0** release with PyPI trove classifier `Development Status :: 5 - P
 - Unused autodetection helper from `utils`
 - Generated artifacts and cache directories from the intended versioned repo surface
 
-[Unreleased]: https://github.com/DOKOS-TAYOS/quantum-circuit-drawer/compare/v1.1.2...HEAD
+[Unreleased]: https://github.com/DOKOS-TAYOS/quantum-circuit-drawer/compare/v1.1.3...HEAD
+[1.1.3]: https://github.com/DOKOS-TAYOS/quantum-circuit-drawer/compare/v1.1.2...v1.1.3
 [1.1.2]: https://github.com/DOKOS-TAYOS/quantum-circuit-drawer/compare/v1.1.1...v1.1.2
 [1.1.1]: https://github.com/DOKOS-TAYOS/quantum-circuit-drawer/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/DOKOS-TAYOS/quantum-circuit-drawer/compare/v1.0.1...v1.1.0
