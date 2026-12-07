@@ -124,8 +124,14 @@ def test_ci_workflow_runs_static_analysis_only_on_python_311() -> None:
 
     assert pyproject["tool"]["mypy"]["python_version"] == "3.11"
     assert pyproject["tool"]["pyright"]["pythonVersion"] == "3.11"
-    assert "- name: Lint\n        if: matrix.python-version == '3.11'" in workflow_text
-    assert "- name: Format check\n        if: matrix.python-version == '3.11'" in workflow_text
+    assert (
+        "- name: Lint\n        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.11'"
+        in workflow_text
+    )
+    assert (
+        "- name: Format check\n        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.11'"
+        in workflow_text
+    )
     assert "- name: Type check\n        if: matrix.python-version == '3.11'" in workflow_text
     assert "- name: Pyright check\n        if: matrix.python-version == '3.11'" in workflow_text
 
