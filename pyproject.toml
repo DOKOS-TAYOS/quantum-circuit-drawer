@@ -79,7 +79,7 @@ notebook = [
 ]
 dev = [
   "pytest>=9.0.3",
-  "pytest-cov>=7.1.0",
+  "coverage>=7.10.6",
   "ruff>=0.15.13",
   "mypy>=2.1.0",
   "pyright>=1.1.403",
@@ -186,3 +186,4 @@ branch = true
 [tool.coverage.report]
 fail_under = 90
 show_missing = true
+
