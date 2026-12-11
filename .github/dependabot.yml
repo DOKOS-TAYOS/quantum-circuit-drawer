@@ -8,10 +8,13 @@ updates:
       time: "04:05"
       timezone: "Europe/Madrid"
     open-pull-requests-limit: 3
-    versioning-strategy: "increase-if-necessary"
+    versioning-strategy: "widen"
     labels:
       - "dependencies"
       - "python"
+    allow:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -24,3 +27,6 @@ updates:
     labels:
       - "dependencies"
       - "github-actions"
+    allow:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
