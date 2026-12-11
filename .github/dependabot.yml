@@ -12,6 +12,9 @@ updates:
     labels:
       - "dependencies"
       - "python"
+    allow:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
@@ -24,3 +27,6 @@ updates:
     labels:
       - "dependencies"
       - "github-actions"
+    allow:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
