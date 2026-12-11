@@ -8,7 +8,7 @@ updates:
       time: "04:05"
       timezone: "Europe/Madrid"
     open-pull-requests-limit: 3
-    versioning-strategy: "widen"
+    versioning-strategy: "increase-if-necessary"
     labels:
       - "dependencies"
       - "python"
