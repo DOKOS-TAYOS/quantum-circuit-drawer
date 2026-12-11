@@ -54,7 +54,7 @@ dependencies of the wheel published for end users.
 | Package (PyPI) | License |
 |----------------|---------|
 | `pytest` | MIT |
-| `pytest-cov` | MIT |
+| `coverage` | Apache-2.0 |
 | `ruff` | MIT |
 | `mypy` | MIT |
 | `pyright` | MIT |
