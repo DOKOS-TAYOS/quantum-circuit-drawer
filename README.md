@@ -34,7 +34,7 @@ The library is centered on a few practical workflows that match normal scripts:
 
 ## Quick Start
 
-These are the three most common patterns:
+These are the three most common patterns. Each example is independent. The circuit examples require the `qiskit` extra; the counts example needs only the base package. See [Install](#install) for the corresponding environment setup. Save each example as a separate Python script and run it with the interpreter from that environment.
 
 ### Draw a circuit
 
@@ -55,14 +55,22 @@ draw_quantum_circuit(
 )
 ```
 
-### Export the same circuit to LaTeX
+### Export a circuit to LaTeX
 
 ```python
+from pathlib import Path
+
+from qiskit import QuantumCircuit
 from quantum_circuit_drawer import DrawMode, circuit_to_latex
 
+circuit = QuantumCircuit(2)
+circuit.h(0)
+circuit.cx(0, 1)
 latex_result = circuit_to_latex(circuit, mode=DrawMode.PAGES)
-print(latex_result.source)
+Path("bell.tex").write_text(latex_result.source, encoding="utf-8")
 ```
+
+This writes a LaTeX snippet to `bell.tex` (not a complete standalone document).
 
 ### Plot counts
 
@@ -71,6 +79,7 @@ from quantum_circuit_drawer import plot_histogram
 
 plot_histogram(
     {"00": 51, "01": 14, "10": 9, "11": 49},
+    output_path="counts.png",
     show=False,
 )
 ```
@@ -142,7 +151,7 @@ The library renders normal static images, managed exploration views, 3D topology
 
 ## Install
 
-Inside your local `.venv`:
+Choose either the published package or a source checkout. Start in a project directory of your choice. For the quick-start circuit examples, use the Qiskit extra; for histograms or internal IR only, omit `[qiskit]`.
 
 The core package supports Python 3.11, 3.12, and 3.13. Optional framework extras
 can have narrower platform support depending on their upstream packages.
@@ -150,17 +159,58 @@ The base install declares Matplotlib `3.11.1+` and NumPy `1.26+`; optional extra
 currently use Qiskit `2.0+`, Cirq Core `1.6+`, PennyLane `0.42+`, MyQLM `1.11+`,
 CUDA-Q `0.14+` on Linux, and ipympl `0.10+`.
 
+### Published package
+
+Windows PowerShell (Python 3.12 example):
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install "quantum-circuit-drawer[qiskit]"
+.\.venv\Scripts\qcd.exe --help
+```
+
+Linux or WSL (use an installed supported Python interpreter):
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install "quantum-circuit-drawer[qiskit]"
+.venv/bin/qcd --help
+```
+
+For base-only use, install `quantum-circuit-drawer` instead of `"quantum-circuit-drawer[qiskit]"`.
+The CLI help is a quick installation check. Run your own scripts from this same directory
+with `.\.venv\Scripts\python.exe your_script.py` or `.venv/bin/python your_script.py`.
+
+### Source checkout and bundled demos
+
 Windows PowerShell:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install quantum-circuit-drawer
+git clone https://github.com/DOKOS-TAYOS/quantum-circuit-drawer.git
+cd quantum-circuit-drawer
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -e ".[qiskit]"
+.\.venv\Scripts\python.exe examples\ir_basic_workflow.py
 ```
 
 Linux or WSL:
 
 ```bash
-.venv/bin/python -m pip install quantum-circuit-drawer
+git clone https://github.com/DOKOS-TAYOS/quantum-circuit-drawer.git
+cd quantum-circuit-drawer
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[qiskit]"
+.venv/bin/python examples/ir_basic_workflow.py
 ```
+
+The source checkout includes the example scripts; the published package should not
+be assumed to include the repository's `examples/` directory. Install the matching
+framework extra (for example `.[cirq]` or `.[pennylane]`) before using its demo.
+See [Recommended demos](#recommended-demos) and [Development](docs/development.md).
+Stop and resolve installation errors before proceeding. The setup blocks are
+derived from the supported package configuration; see the support matrix for
+platform limitations.
+
 
 If you only need saved images, that install is enough. If you also want interactive Matplotlib windows inside WSL2, `pip install` is not always enough on its own because Linux distributions often ship Tk as a separate system package. On Ubuntu or Debian under WSL2, install it once with:
 
@@ -248,19 +298,42 @@ This is the production support contract for the current release.
 
 The package installs a small `qcd` command for the common "make me an image" workflow. It saves files without opening Matplotlib windows by default; add `--show` when you also want a window.
 
-Windows PowerShell:
+From the directory containing the prepared virtual environment, create the
+synthetic inputs in a new directory. The draw command requires the Qiskit extra.
 
 ```powershell
-qcd draw bell.qasm --output bell.png --view 3d
-qcd histogram counts.json --output counts.png
+$demo = Join-Path (Get-Location) ("qcd-demo-" + [guid]::NewGuid())
+New-Item -ItemType Directory -Path $demo | Out-Null
+@'
+OPENQASM 2.0;
+include "qelib1.inc";
+qreg q[2];
+h q[0];
+cx q[0],q[1];
+'@ | Set-Content -Encoding ascii (Join-Path $demo "bell.qasm")
+'{"00":10,"11":6}' | Set-Content -Encoding ascii (Join-Path $demo "counts.json")
+.\.venv\Scripts\qcd.exe draw (Join-Path $demo "bell.qasm") --output (Join-Path $demo "bell.png") --view 3d
+.\.venv\Scripts\qcd.exe histogram (Join-Path $demo "counts.json") --output (Join-Path $demo "counts.png")
+Get-ChildItem $demo
 ```
-
-Linux or WSL:
 
 ```bash
-qcd draw bell.qasm --output bell.png --view 3d
-qcd histogram counts.json --output counts.png
+demo=$(mktemp -d)
+cat > "$demo/bell.qasm" <<'QASM'
+OPENQASM 2.0;
+include "qelib1.inc";
+qreg q[2];
+h q[0];
+cx q[0],q[1];
+QASM
+printf '%s\n' '{"00":10,"11":6}' > "$demo/counts.json"
+.venv/bin/qcd draw "$demo/bell.qasm" --output "$demo/bell.png" --view 3d
+.venv/bin/qcd histogram "$demo/counts.json" --output "$demo/counts.png"
+ls "$demo"
 ```
+
+The expected outputs are `bell.png` and `counts.png` in the new directory.
+
 
 `qcd draw` accepts OpenQASM text or `.qasm` / `.qasm3` files. `qcd histogram` accepts JSON mappings such as `{"00": 10, "11": 6}`, can select nested payloads with `--data-key counts`, and supports `--reverse-bits` when a source reports bitstrings in the opposite order.
 
@@ -405,8 +478,12 @@ This is the most common script workflow when you want a deterministic export wit
 Use `circuit_to_latex(...)` when you want the same circuit as source text instead of a Matplotlib figure:
 
 ```python
+from qiskit import QuantumCircuit
 from quantum_circuit_drawer import DrawMode, LatexBackend, circuit_to_latex
 
+circuit = QuantumCircuit(2)
+circuit.h(0)
+circuit.cx(0, 1)
 latex_result = circuit_to_latex(
     circuit,
     backend=LatexBackend.QUANTIKZ,
