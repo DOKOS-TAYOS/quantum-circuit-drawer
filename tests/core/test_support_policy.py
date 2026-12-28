@@ -45,7 +45,7 @@ _MINIMUM_OPTIONAL_DEPENDENCIES: dict[str, tuple[str, ...]] = {
     "qasm3": ("qiskit>=2.0", "qiskit-qasm3-import>=0.6"),
     "cirq": ("cirq-core>=1.6",),
     "pennylane": ("pennylane>=0.42",),
-    "cudaq": ("cudaq>=0.14; platform_system == 'Linux'",),
+    "cudaq": ("cudaq>=0.15; platform_system == 'Linux'",),
     "notebook": ("ipympl>=0.10",),
 }
 
